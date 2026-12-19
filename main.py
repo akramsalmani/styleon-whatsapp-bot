@@ -1,4 +1,5 @@
 import os
+import traceback
 import requests
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse
@@ -66,8 +67,19 @@ async def receive_message(request: Request):
                 "type": "text",
                 "text": {"body": reply_text}
             }
-            requests.post(url, headers=headers, json=payload)
+            wa_response = requests.post(url, headers=headers, json=payload, timeout=30)
+
+            # WhatsApp API response status aur body clear print karein (debugging ke liye)
+            print(f"[WhatsApp] Send status: {wa_response.status_code}")
+            if wa_response.ok:
+                print(f"[WhatsApp] Message sent successfully: {wa_response.text}")
+            else:
+                print(
+                    f"[WhatsApp] ERROR - message send failed | "
+                    f"status={wa_response.status_code} | response={wa_response.text}"
+                )
     except Exception as e:
-        print("Error:", e)
+        print(f"[ERROR] Exception in /webhook: {type(e).__name__}: {e}")
+        traceback.print_exc()
 
     return {"status": "ok"}
