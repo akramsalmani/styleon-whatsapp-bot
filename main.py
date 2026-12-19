@@ -49,7 +49,7 @@ async def receive_message(request: Request):
 
             # Gemini AI se reply banwana
             response = client.models.generate_content(
-                model="gemini-2.5-flash",
+                model="gemini-3.5-flash-lite",
                 contents=f"{SYSTEM_PROMPT}\nCustomer: {text}\nAssistant:"
             )
             reply_text = response.text
